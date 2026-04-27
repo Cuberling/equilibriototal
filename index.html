@@ -1,0 +1,574 @@
+
+<h2 class="sr-only">Equilíbrio Supremo — app de organização financeira pessoal com dashboard, controle de dívidas, recomendações e simulador.</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:var(--color-background-tertiary);
+  --surf:var(--color-background-primary);
+  --surf2:var(--color-background-secondary);
+  --bd:var(--color-border-tertiary);
+  --bd2:var(--color-border-secondary);
+  --txt:var(--color-text-primary);
+  --muted:var(--color-text-secondary);
+  --hint:var(--color-text-tertiary);
+  --green:#3a9e62;--green-bg:#eaf3de;--green-txt:#27500a;
+  --yellow:#b07b0a;--yellow-bg:#faeeda;--yellow-txt:#633806;
+  --red:#c0392b;--red-bg:#fcebeb;--red-txt:#791f1f;
+  --blue:#185fa5;--blue-bg:#e6f1fb;--blue-txt:#0c447c;
+  --gold:#9a6f00;--gold-bg:#fef3d0;
+  --r:var(--border-radius-lg);--rs:var(--border-radius-md)
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --green:#56c97a;--green-bg:#173404;--green-txt:#c0dd97;
+    --yellow:#e3b341;--yellow-bg:#412402;--yellow-txt:#FAC775;
+    --red:#f87171;--red-bg:#501313;--red-txt:#F7C1C1;
+    --blue:#79c0ff;--blue-bg:#042c53;--blue-txt:#B5D4F4;
+    --gold:#e3b341;--gold-bg:#412402
+  }
+}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--txt);font-size:14px;min-height:600px}
+.app{max-width:700px;margin:0 auto;padding:16px 14px 60px}
+.header{padding:20px 0 16px;border-bottom:0.5px solid var(--bd);margin-bottom:16px}
+.header h1{font-size:20px;font-weight:500;color:var(--txt)}
+.header p{font-size:13px;color:var(--muted);margin-top:4px}
+.health-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;margin-top:8px}
+.pill-verde{background:var(--green-bg);color:var(--green-txt)}
+.pill-amarelo{background:var(--yellow-bg);color:var(--yellow-txt)}
+.pill-vermelho{background:var(--red-bg);color:var(--red-txt)}
+.pill-critico{background:var(--red-bg);color:var(--red-txt)}
+nav{display:flex;gap:4px;background:var(--surf2);border:0.5px solid var(--bd);border-radius:var(--r);padding:4px;margin-bottom:16px;overflow-x:auto}
+.tab{flex:1;min-width:fit-content;padding:8px 10px;border:none;background:transparent;color:var(--muted);border-radius:var(--rs);cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;font-family:var(--font-sans)}
+.tab.on{background:var(--surf);color:var(--txt);border:0.5px solid var(--bd2)}
+.card{background:var(--surf);border:0.5px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:500px){.grid2,.grid3{grid-template-columns:1fr}}
+.metric{background:var(--surf2);border-radius:var(--rs);padding:12px 14px}
+.m-label{font-size:11px;color:var(--hint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.m-val{font-size:22px;font-weight:500}
+.m-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.m-green .m-val{color:var(--green)}
+.m-red .m-val{color:var(--red)}
+.m-yellow .m-val{color:var(--yellow)}
+.m-blue .m-val{color:var(--blue)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;padding:9px 12px;background:var(--surf2);border:0.5px solid var(--bd);border-radius:var(--rs);color:var(--txt);font-size:13px;font-family:var(--font-sans)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .field{flex:1;min-width:110px}
+.btn{padding:8px 14px;border:0.5px solid var(--bd2);background:transparent;color:var(--txt);border-radius:var(--rs);cursor:pointer;font-size:13px;font-family:var(--font-sans);font-weight:500}
+.btn:hover{background:var(--surf2)}
+.btn-pri{background:var(--blue-bg);color:var(--blue-txt);border-color:transparent}
+.btn-pri:hover{opacity:0.85}
+.btn-del{background:var(--red-bg);color:var(--red-txt);border-color:transparent;padding:5px 10px;font-size:11px}
+.btn-sm{padding:5px 10px;font-size:12px}
+.prog{background:var(--surf2);border-radius:4px;height:6px;overflow:hidden;margin:6px 0}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s}
+.pg-green{background:var(--green)}
+.pg-yellow{background:var(--yellow)}
+.pg-red{background:var(--red)}
+.pg-blue{background:var(--blue)}
+.item{background:var(--surf2);border:0.5px solid var(--bd);border-radius:var(--rs);padding:12px;margin-bottom:8px}
+.flex-bw{display:flex;justify-content:space-between;align-items:center}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px}
+.b-green{background:var(--green-bg);color:var(--green-txt)}
+.b-red{background:var(--red-bg);color:var(--red-txt)}
+.b-yellow{background:var(--yellow-bg);color:var(--yellow-txt)}
+.b-blue{background:var(--blue-bg);color:var(--blue-txt)}
+.b-gold{background:var(--gold-bg);color:var(--gold)}
+.rec{border-left:2px solid;border-radius:0;padding:10px 14px;margin-bottom:8px}
+.rec-blue{border-color:var(--blue);background:var(--blue-bg)}
+.rec-green{border-color:var(--green);background:var(--green-bg)}
+.rec-yellow{border-color:var(--yellow);background:var(--yellow-bg)}
+.rec-red{border-color:var(--red);background:var(--red-bg)}
+.rec-title{font-size:12px;font-weight:500;color:var(--txt);margin-bottom:3px}
+.rec-body{font-size:12px;color:var(--muted);line-height:1.5}
+.sep{height:0.5px;background:var(--bd);margin:12px 0}
+.dist-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:10px 0}
+.dist-seg{min-width:3px;transition:flex .5s}
+.empty{text-align:center;padding:40px 20px;color:var(--hint);font-size:13px}
+input[type=range]{accent-color:var(--blue)}
+.big{font-size:32px;font-weight:500}
+.txt-green{color:var(--green)}
+.txt-red{color:var(--red)}
+.txt-blue{color:var(--blue)}
+.txt-yellow{color:var(--yellow)}
+.txt-muted{color:var(--muted)}
+.txt-hint{color:var(--hint)}
+.gap-top{margin-top:10px}
+</style>
+
+<div class="app" id="app"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = v => 'R$ ' + Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (v,t) => t===0?0:Math.round(v/t*100);
+
+let state = {
+  tab:'dashboard',
+  income:4500, extras:500, reserve:1200,
+  fixed:[
+    {id:1,name:'Aluguel',val:1200},
+    {id:2,name:'Internet + Celular',val:150},
+    {id:3,name:'Plano de saúde',val:280}
+  ],
+  variable:[
+    {id:4,name:'Alimentação',val:600},
+    {id:5,name:'Transporte',val:200},
+    {id:6,name:'Lazer',val:250}
+  ],
+  debts:[
+    {id:7,name:'Cartão Nubank',total:3200,paid:800,rate:12.5,min:160,due:'2025-02-15',status:'em dia'},
+    {id:8,name:'Empréstimo pessoal',total:8000,paid:2000,rate:3.2,min:400,due:'2025-02-10',status:'em dia'}
+  ],
+  nFixed:{name:'',val:''},
+  nVar:{name:'',val:''},
+  nDebt:{name:'',total:'',paid:'',rate:'',min:'',due:'',status:'em dia'},
+  simType:'debt', simExtra:300, simInvest:300, simYears:5, simCut:200
+};
+
+function compute(s){
+  const inc=s.income+s.extras;
+  const fixed=s.fixed.reduce((a,e)=>a+e.val,0);
+  const vari=s.variable.reduce((a,e)=>a+e.val,0);
+  const exp=fixed+vari;
+  const bal=inc-exp;
+  const minPay=s.debts.reduce((a,d)=>a+d.min,0);
+  const totalDebt=s.debts.reduce((a,d)=>a+(d.total-d.paid),0);
+  const debtPct=inc>0?(minPay/inc)*100:0;
+  const emGoal=exp*6;
+  const emPct=emGoal>0?Math.min((s.reserve/emGoal)*100,100):0;
+  const surplus=Math.max(0,bal-minPay);
+  let hs='verde';
+  if(bal<0)hs='critico';
+  else if(debtPct>40)hs='vermelho';
+  else if(debtPct>20)hs='amarelo';
+  const sorted=[...s.debts].sort((a,b)=>b.rate-a.rate);
+  let fd=0,fr=0,fi=0,fl=0;
+  if(hs==='critico'){fd=0;fr=0;fi=0;fl=0;}
+  else if(hs==='vermelho'){fd=surplus*.8;fr=surplus*.15;fl=surplus*.05;}
+  else if(hs==='amarelo'){fd=surplus*.5;fr=surplus*.35;fl=surplus*.15;}
+  else{
+    if(emPct<100){fd=surplus*.3;fr=surplus*.4;fi=surplus*.2;fl=surplus*.1;}
+    else{fd=surplus*.2;fr=surplus*.1;fi=surplus*.5;fl=surplus*.2;}
+  }
+  return{inc,fixed,vari,exp,bal,minPay,totalDebt,debtPct,emGoal,emPct,surplus,hs,sorted,fd,fr,fi,fl};
+}
+
+function render(){
+  const c=compute(state);
+  const s=state;
+  let html='';
+
+  // HEADER
+  const diagText={
+    verde:'Você está no controle. Continue construindo sua reserva.',
+    amarelo:'Suas dívidas estão pesando. Ajuste o lazer e foque nos juros altos.',
+    vermelho:'Sinal de alerta! Dívidas comprometem mais de 40% da renda.',
+    critico:'Situação crítica: saldo negativo. Priorize sobrevivência agora.'
+  }[c.hs];
+  html+=`<div class="header">
+    <div class="flex-bw" style="flex-wrap:wrap;gap:8px">
+      <div><h1>Equilíbrio Supremo</h1><p>${diagText}</p></div>
+      <div class="health-pill pill-${c.hs}">${{verde:'● Verde',amarelo:'● Atenção',vermelho:'● Risco',critico:'● Crítico'}[c.hs]}</div>
+    </div>
+  </div>`;
+
+  // NAV
+  const tabs=[['dashboard','Dashboard'],['entrada','Entrada'],['dividas','Dívidas'],['recomendacoes','Recomendações'],['simulador','Simulador']];
+  html+=`<nav>${tabs.map(([k,l])=>`<button class="tab ${s.tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</nav>`;
+
+  // CONTENT
+  if(s.tab==='dashboard') html+=renderDashboard(c,s);
+  else if(s.tab==='entrada') html+=renderEntrada(c,s);
+  else if(s.tab==='dividas') html+=renderDividas(c,s);
+  else if(s.tab==='recomendacoes') html+=renderRec(c,s);
+  else if(s.tab==='simulador') html+=renderSim(c,s);
+
+  $('app').innerHTML=html;
+
+  // charts
+  if(s.tab==='dashboard') drawDonut(c);
+  if(s.tab==='simulador') drawSimChart(c,s);
+}
+
+function renderDashboard(c,s){
+  const balColor=c.bal<0?'m-red':c.bal>c.inc*.15?'m-green':'m-blue';
+  let html=`
+  <div class="grid3" style="margin-bottom:12px">
+    <div class="metric m-blue"><div class="m-label">Renda</div><div class="m-val">${fmt(c.inc)}</div></div>
+    <div class="metric ${c.exp>c.inc?'m-red':'m-yellow'}"><div class="m-label">Despesas</div><div class="m-val">${fmt(c.exp)}</div></div>
+    <div class="metric ${balColor}"><div class="m-label">Saldo</div><div class="m-val">${fmt(c.bal)}</div><div class="m-sub">${pct(c.bal,c.inc)}% da renda</div></div>
+  </div>`;
+
+  if(c.totalDebt>0){
+    const dColor=c.debtPct>40?'m-red':c.debtPct>20?'m-yellow':'m-green';
+    const pColor=c.debtPct>40?'pg-red':c.debtPct>20?'pg-yellow':'pg-green';
+    html+=`<div class="card">
+      <div class="flex-bw" style="margin-bottom:8px">
+        <div><div class="m-label">Total em dívidas</div><div style="font-size:20px;font-weight:500" class="txt-red">${fmt(c.totalDebt)}</div></div>
+        <div style="text-align:right"><div class="m-label">Comprom. renda</div><div style="font-size:20px;font-weight:500" class="${dColor.replace('m-','txt-')}">${c.debtPct.toFixed(1)}%</div></div>
+      </div>
+      <div class="prog"><div class="prog-fill ${pColor}" style="width:${Math.min(c.debtPct,100)}%"></div></div>
+      <div class="txt-hint" style="font-size:11px">Meta: manter abaixo de 20% da renda mensal</div>
+    </div>`;
+  }
+
+  html+=`<div class="card">
+    <div class="card-title">Reserva de emergência</div>
+    <div class="flex-bw" style="margin-bottom:6px">
+      <span class="txt-muted" style="font-size:13px">Meta: ${fmt(c.emGoal)}</span>
+      <span style="font-size:13px;font-weight:500" class="txt-blue">${Math.round(c.emPct)}%</span>
+    </div>
+    <div class="prog"><div class="prog-fill pg-blue" style="width:${c.emPct}%"></div></div>
+    <div class="txt-hint" style="font-size:11px;margin-top:4px">6 meses de despesas — use Tesouro Selic ou CDB com liquidez diária</div>
+  </div>`;
+
+  html+=`<div class="card">
+    <div class="card-title">Distribuição do orçamento</div>
+    <canvas id="donut" width="220" height="220" style="display:block;margin:0 auto" role="img" aria-label="Gráfico de pizza mostrando distribuição entre fixas, variáveis, dívidas e sobra"></canvas>
+    <div id="donut-legend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;justify-content:center"></div>
+  </div>`;
+
+  if(c.surplus>0){
+    html+=`<div class="card">
+      <div class="card-title">Sugestão de distribuição do excedente — ${fmt(c.surplus)}</div>
+      <div class="dist-bar">
+        ${c.fd>0?`<div class="dist-seg" style="flex:${c.fd};background:var(--red)"></div>`:''}
+        ${c.fr>0?`<div class="dist-seg" style="flex:${c.fr};background:var(--blue)"></div>`:''}
+        ${c.fi>0?`<div class="dist-seg" style="flex:${c.fi};background:var(--green)"></div>`:''}
+        ${c.fl>0?`<div class="dist-seg" style="flex:${c.fl};background:var(--yellow)"></div>`:''}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)">
+        ${c.fd>0?`<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:4px"></span>Dívidas ${fmt(c.fd)}</span>`:''}
+        ${c.fr>0?`<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:4px"></span>Reserva ${fmt(c.fr)}</span>`:''}
+        ${c.fi>0?`<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:4px"></span>Investimentos ${fmt(c.fi)}</span>`:''}
+        ${c.fl>0?`<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-right:4px"></span>Lazer ${fmt(c.fl)}</span>`:''}
+      </div>
+    </div>`;
+  }
+  return html;
+}
+
+function drawDonut(c){
+  const canvas=$('donut'); if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const data=[
+    {label:'Fixas',val:c.fixed,color:'#185fa5'},
+    {label:'Variáveis',val:c.vari,color:'#b07b0a'},
+    {label:'Dívidas',val:c.minPay,color:'#c0392b'},
+    {label:'Sobra',val:Math.max(0,c.bal-c.minPay),color:'#3a9e62'}
+  ].filter(d=>d.val>0);
+  const total=data.reduce((a,d)=>a+d.val,0);
+  if(total===0)return;
+  const cx=110,cy=110,r=80,inner=50;
+  ctx.clearRect(0,0,220,220);
+  let angle=-Math.PI/2;
+  data.forEach(d=>{
+    const slice=(d.val/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath();ctx.fillStyle=d.color;ctx.fill();
+    angle+=slice;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,inner,0,Math.PI*2);
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--color-background-primary')||'#fff';
+  ctx.fill();
+  const leg=$('donut-legend');
+  if(leg)leg.innerHTML=data.map(d=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:${d.color}"></span>${d.label} ${fmt(d.val)}</span>`).join('');
+}
+
+function renderEntrada(c,s){
+  let html=`<div class="card">
+    <div class="card-title">Renda</div>
+    <div class="grid2">
+      <div class="field"><label>Salário líquido</label><input type="number" value="${s.income}" oninput="upd('income',+this.value)"></div>
+      <div class="field"><label>Outras rendas</label><input type="number" value="${s.extras}" oninput="upd('extras',+this.value)"></div>
+    </div>
+    <div class="field"><label>Reserva de emergência atual</label><input type="number" value="${s.reserve}" oninput="upd('reserve',+this.value)"></div>
+  </div>`;
+
+  html+=`<div class="card">
+    <div class="card-title">Contas fixas</div>
+    ${s.fixed.map(e=>`<div class="item flex-bw" style="margin-bottom:8px"><span>${e.name}</span><div style="display:flex;gap:8px;align-items:center"><span class="txt-blue" style="font-weight:500">${fmt(e.val)}</span><button class="btn btn-del" onclick="del('fixed',${e.id})">remover</button></div></div>`).join('')}
+    <div class="row gap-top">
+      <div class="field"><label>Nome</label><input placeholder="Aluguel, internet..." id="fn" value="${s.nFixed.name}" oninput="updN('nFixed','name',this.value)"></div>
+      <div class="field"><label>Valor R$</label><input type="number" placeholder="0" id="fv" value="${s.nFixed.val}" oninput="updN('nFixed','val',this.value)"></div>
+    </div>
+    <button class="btn btn-pri btn-sm" onclick="addFixed()">+ Adicionar</button>
+  </div>`;
+
+  html+=`<div class="card">
+    <div class="card-title">Gastos variáveis</div>
+    ${s.variable.map(e=>`<div class="item flex-bw" style="margin-bottom:8px"><span>${e.name}</span><div style="display:flex;gap:8px;align-items:center"><span class="txt-yellow" style="font-weight:500">${fmt(e.val)}</span><button class="btn btn-del" onclick="del('variable',${e.id})">remover</button></div></div>`).join('')}
+    <div class="row gap-top">
+      <div class="field"><label>Nome</label><input placeholder="Alimentação, lazer..." id="vn" value="${s.nVar.name}" oninput="updN('nVar','name',this.value)"></div>
+      <div class="field"><label>Valor R$</label><input type="number" placeholder="0" id="vv" value="${s.nVar.val}" oninput="updN('nVar','val',this.value)"></div>
+    </div>
+    <button class="btn btn-pri btn-sm" onclick="addVar()">+ Adicionar</button>
+  </div>`;
+
+  html+=`<div class="card">
+    <div class="card-title">Dívidas</div>
+    ${s.debts.map(d=>{
+      const rem=d.total-d.paid;
+      return`<div class="item" style="margin-bottom:8px">
+        <div class="flex-bw" style="margin-bottom:6px">
+          <span style="font-weight:500">${d.name}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge ${d.status==='em dia'?'b-green':d.status==='atrasada'?'b-red':'b-yellow'}">${d.status}</span>
+            <button class="btn btn-del" onclick="del('debts',${d.id})">remover</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)">
+          <span>Restante: <strong style="color:var(--txt)">${fmt(rem)}</strong></span>
+          <span>Juros: <strong style="color:${d.rate>5?'var(--red)':'var(--yellow)'}">${d.rate}% a.m.</strong></span>
+          <span>Mínimo: <strong style="color:var(--txt)">${fmt(d.min)}</strong></span>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:10px">
+      <div class="row">
+        <div class="field"><label>Nome</label><input id="dn" placeholder="Cartão, empréstimo..." value="${s.nDebt.name}" oninput="updN('nDebt','name',this.value)"></div>
+        <div class="field"><label>Total R$</label><input type="number" id="dt" placeholder="0" value="${s.nDebt.total}" oninput="updN('nDebt','total',this.value)"></div>
+        <div class="field"><label>Já pago R$</label><input type="number" id="dp" placeholder="0" value="${s.nDebt.paid}" oninput="updN('nDebt','paid',this.value)"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Juros % a.m.</label><input type="number" id="dr" placeholder="2.5" value="${s.nDebt.rate}" oninput="updN('nDebt','rate',this.value)"></div>
+        <div class="field"><label>Mínimo R$</label><input type="number" id="dm" placeholder="0" value="${s.nDebt.min}" oninput="updN('nDebt','min',this.value)"></div>
+        <div class="field"><label>Vencimento</label><input type="date" id="dd" value="${s.nDebt.due}" oninput="updN('nDebt','due',this.value)"></div>
+        <div class="field"><label>Status</label>
+          <select id="ds" onchange="updN('nDebt','status',this.value)">
+            <option value="em dia" ${s.nDebt.status==='em dia'?'selected':''}>Em dia</option>
+            <option value="atrasada" ${s.nDebt.status==='atrasada'?'selected':''}>Atrasada</option>
+            <option value="renegociar" ${s.nDebt.status==='renegociar'?'selected':''}>Renegociar</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-pri btn-sm" onclick="addDebt()">+ Adicionar dívida</button>
+  </div>`;
+  return html;
+}
+
+function renderDividas(c,s){
+  if(c.sorted.length===0)return`<div class="empty"><p style="font-size:22px;margin-bottom:8px">🎉</p><p>Nenhuma dívida cadastrada. Continue assim!</p></div>`;
+  let html=`<div class="card">
+    <div class="card-title">Estratégia avalanche — maior juros primeiro</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Pague o mínimo de todas. O excedente vai para a #1.</p>`;
+  c.sorted.forEach((d,i)=>{
+    const rem=d.total-d.paid;
+    const prog=d.total>0?Math.round(d.paid/d.total*100):0;
+    const mths=d.min>0?Math.ceil(rem/d.min):'-';
+    const progColor=prog>70?'pg-green':prog>30?'pg-yellow':'pg-red';
+    const isPri=i===0;
+    html+=`<div class="item" style="margin-bottom:10px;${isPri?'border-color:var(--gold)':''}">
+      <div class="flex-bw" style="margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:18px;font-weight:500;color:${isPri?'var(--gold)':'var(--hint)'}">#${i+1}</span>
+          <div><div style="font-weight:500">${d.name}</div>${d.due?`<div style="font-size:11px;color:var(--hint)">Vence: ${d.due}</div>`:''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${isPri?`<span class="badge b-gold">prioridade</span>`:''}
+          <span class="badge ${d.status==='em dia'?'b-green':d.status==='atrasada'?'b-red':'b-yellow'}">${d.status}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:8px">
+        <span>Restante: <strong style="color:var(--txt)">${fmt(rem)}</strong></span>
+        <span>Juros: <strong style="color:${d.rate>5?'var(--red)':'var(--yellow)'}">${d.rate}% a.m.</strong></span>
+        <span>Mínimo: <strong style="color:var(--txt)">${fmt(d.min)}</strong></span>
+        ${mths!=='-'?`<span>Quitação (mín.): <strong style="color:var(--txt)">~${mths} meses</strong></span>`:''}
+      </div>
+      <div class="flex-bw" style="font-size:11px;color:var(--hint);margin-bottom:3px"><span>Progresso</span><span>${prog}%</span></div>
+      <div class="prog"><div class="prog-fill ${progColor}" style="width:${prog}%"></div></div>
+    </div>`;
+  });
+  html+=`</div>`;
+  if(c.surplus>0&&c.sorted.length>0){
+    html+=`<div class="rec rec-blue">
+      <div class="rec-title">Pagamento extra sugerido</div>
+      <div class="rec-body">Direcione <strong>${fmt(c.fd)}</strong> de excedente para "${c.sorted[0].name}" este mês, além do mínimo de ${fmt(c.sorted[0].min)}.</div>
+    </div>`;
+  }
+  return html;
+}
+
+function renderRec(c,s){
+  const cont={
+    verde:{cls:'rec-green',title:'Nível verde — você está no controle',body:'Mantenha as contas em dia, construa sua reserva e comece a investir. Você está no caminho certo.'},
+    amarelo:{cls:'rec-yellow',title:'Nível amarelo — atenção necessária',body:'Reduza lazer, pause novos investimentos e foque em quitar as dívidas com juros mais altos.'},
+    vermelho:{cls:'rec-red',title:'Nível vermelho — risco alto',body:'Corte gastos supérfluos, renegocie dívidas e busque juros menores. Suspenda investimentos até estabilizar.'},
+    critico:{cls:'rec-red',title:'Nível crítico — emergência financeira',body:'Priorize moradia, comida e transporte. Renegocie dívidas imediatamente. Busque renda extra e venda itens não essenciais.'}
+  }[c.hs];
+
+  const actions=[];
+  if(c.sorted.length>0)actions.push(`Pague o mínimo de todas as dívidas (${fmt(c.minPay)}/mês) e direcione o extra para "${c.sorted[0].name}" (${c.sorted[0].rate}% a.m.).`);
+  if(c.emPct<30)actions.push(`Inicie sua reserva de emergência. Meta: ${fmt(c.emGoal)} — você tem apenas ${Math.round(c.emPct)}%.`);
+  if(c.hs==='critico'){actions.push('Liste itens não essenciais para vender ou cortar imediatamente.');actions.push('Entre em contato com credores para renegociar prazos.');}
+  if(c.hs==='verde'&&c.emPct>=80)actions.push('Considere Tesouro Selic ou CDB com liquidez diária para o excedente mensal.');
+  if(c.surplus>0&&c.bal>0)actions.push(`Com ${fmt(c.surplus)} sobrando: ${fmt(c.fd)} para dívidas, ${fmt(c.fr)} reserva${c.fi>0?`, ${fmt(c.fi)} investimentos`:''},  ${fmt(c.fl)} lazer.`);
+
+  let html=`<div class="card">
+    <div class="card-title">Plano de contingência</div>
+    <div class="rec ${cont.cls}"><div class="rec-title">${cont.title}</div><div class="rec-body">${cont.body}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Ações recomendadas este mês</div>
+    ${actions.length===0?`<p style="font-size:13px;color:var(--muted)">Nenhuma ação urgente. Continue o bom trabalho!</p>`:actions.map((a,i)=>`<div class="rec rec-blue" style="margin-bottom:8px"><div class="rec-title">Ação ${i+1}</div><div class="rec-body">${a}</div></div>`).join('')}
+  </div>`;
+
+  if(c.hs==='verde'&&c.emPct>=80){
+    const invs=[
+      {name:'Tesouro Selic',desc:'Seguro, liquidez diária. Ideal para reserva e curto prazo.',tag:'baixo risco'},
+      {name:'CDB liquidez diária',desc:'Rende mais que poupança, coberto pelo FGC até R$ 250 mil.',tag:'baixo risco'},
+      {name:'LCI / LCA',desc:'Isento de IR para pessoa física. Bom para prazos de 3–12 meses.',tag:'baixo–médio risco'}
+    ];
+    html+=`<div class="card"><div class="card-title">Sugestões de investimento</div>
+      ${invs.map(inv=>`<div class="rec rec-green" style="margin-bottom:8px">
+        <div class="flex-bw"><div class="rec-title">${inv.name}</div><span class="badge b-green">${inv.tag}</span></div>
+        <div class="rec-body">${inv.desc}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+  return html;
+}
+
+function renderSim(c,s){
+  const tabs=[['debt','Quitar dívida'],['invest','Investir'],['cut','Cortar gastos']];
+  let html=`<div class="card">
+    <div class="card-title">Simulador</div>
+    <div style="display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap">
+      ${tabs.map(([k,l])=>`<button class="btn ${s.simType===k?'btn-pri':''} btn-sm" onclick="upd('simType','${k}')">${l}</button>`).join('')}
+    </div>`;
+
+  if(s.simType==='debt'){
+    const td=c.sorted[0];
+    if(!td){html+=`<p class="txt-muted">Nenhuma dívida cadastrada.</p></div>`;return html;}
+    const rem=td.total-td.paid; const rate=td.rate/100; const minPay=td.min;
+    const extraPay=minPay+s.simExtra;
+    let bal=rem,months=0,totInt=0;
+    while(bal>0&&months<600){const i=bal*rate;totInt+=i;bal=bal+i-extraPay;months++;}
+    let balMin=rem,mMin=0,totIntMin=0;
+    while(balMin>0&&mMin<600){const i=balMin*rate;totIntMin+=i;balMin=balMin+i-minPay;mMin++;}
+    const saved=totIntMin-totInt; const mSaved=mMin-months;
+    html+=`<p style="font-size:13px;color:var(--muted);margin-bottom:14px">Simulando: <strong style="color:var(--txt)">${td.name}</strong> — ${td.rate}% a.m.</p>
+    <div class="field"><label>Pagamento extra além do mínimo (${fmt(minPay)}): <strong class="txt-blue">${fmt(s.simExtra)}</strong></label>
+      <input type="range" min="0" max="${Math.max(500,Math.round(c.bal))}" step="50" value="${s.simExtra}" oninput="upd('simExtra',+this.value)">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="metric m-green"><div class="m-label">Com extra</div><div class="m-val">${months} meses</div></div>
+      <div class="metric m-red"><div class="m-label">Sem extra</div><div class="m-val">${mMin} meses</div></div>
+      <div class="metric m-blue"><div class="m-label">Meses ganhos</div><div class="m-val">${mSaved}</div></div>
+      <div class="metric"><div class="m-label">Juros economizados</div><div class="m-val txt-green">${fmt(saved)}</div></div>
+    </div>
+    <div id="simchart-wrap" style="position:relative;width:100%;height:200px;margin-top:16px">
+      <canvas id="simchart" role="img" aria-label="Gráfico de evolução do saldo da dívida com e sem pagamento extra"></canvas>
+    </div>`;
+  }
+
+  if(s.simType==='invest'){
+    const rate=0.0075; let total=0;
+    for(let i=0;i<s.simYears*12;i++)total=(total+s.simInvest)*(1+rate);
+    const invested=s.simInvest*s.simYears*12; const gain=total-invested;
+    html+=`<div class="field"><label>Investimento mensal: <strong class="txt-blue">${fmt(s.simInvest)}</strong></label>
+      <input type="range" min="50" max="2000" step="50" value="${s.simInvest}" oninput="upd('simInvest',+this.value)">
+    </div>
+    <div class="field"><label>Período: <strong class="txt-blue">${s.simYears} anos</strong></label>
+      <input type="range" min="1" max="30" step="1" value="${s.simYears}" oninput="upd('simYears',+this.value)">
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div class="metric"><div class="m-label">Investido</div><div class="m-val">${fmt(invested)}</div></div>
+      <div class="metric m-green"><div class="m-label">Rendimentos</div><div class="m-val">${fmt(gain)}</div></div>
+      <div class="metric"><div class="m-label">Total final</div><div class="m-val txt-blue" style="font-size:18px">${fmt(total)}</div></div>
+    </div>
+    <div id="simchart-wrap" style="position:relative;width:100%;height:200px;margin-top:16px">
+      <canvas id="simchart" role="img" aria-label="Gráfico de crescimento do investimento ao longo do tempo"></canvas>
+    </div>`;
+  }
+
+  if(s.simType==='cut'){
+    const newBal=c.bal+s.simCut; const anual=s.simCut*12;
+    const mToRes=newBal>0&&(c.emGoal-s.reserve)>0?Math.ceil((c.emGoal-s.reserve)/newBal):null;
+    html+=`<div class="field"><label>Redução mensal nos gastos variáveis: <strong class="txt-blue">${fmt(s.simCut)}</strong></label>
+      <input type="range" min="0" max="${Math.max(50,Math.round(c.vari))}" step="50" value="${s.simCut}" oninput="upd('simCut',+this.value)">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="metric m-green"><div class="m-label">Novo saldo mensal</div><div class="m-val">${fmt(newBal)}</div></div>
+      <div class="metric"><div class="m-label">Economia em 1 ano</div><div class="m-val txt-blue">${fmt(anual)}</div></div>
+      ${mToRes?`<div class="metric m-blue"><div class="m-label">Meses p/ reserva</div><div class="m-val">${mToRes}</div></div>`:'<div class="metric m-green"><div class="m-label">Reserva</div><div class="m-val">Completa</div></div>'}
+    </div>`;
+  }
+
+  html+=`</div>`;
+  return html;
+}
+
+function drawSimChart(c,s){
+  const canvas=$('simchart'); if(!canvas)return;
+  if(typeof Chart==='undefined')return;
+  const ctx=canvas.getContext('2d');
+  const existing=Chart.getChart(canvas);if(existing)existing.destroy();
+  canvas.style.width='100%';canvas.style.height='200px';
+
+  if(s.simType==='debt'){
+    const td=c.sorted[0]; if(!td)return;
+    const rem=td.total-td.paid; const rate=td.rate/100;
+    const labels=[]; const withExtra=[]; const withoutExtra=[];
+    let b1=rem,b2=rem;
+    for(let i=0;i<=Math.min(60,Math.ceil(rem/td.min)+5);i++){
+      labels.push(`M${i}`);
+      withExtra.push(Math.max(0,Math.round(b1)));
+      withoutExtra.push(Math.max(0,Math.round(b2)));
+      b1=Math.max(0,b1*(1+rate)-(td.min+s.simExtra));
+      b2=Math.max(0,b2*(1+rate)-td.min);
+    }
+    new Chart(ctx,{type:'line',data:{labels,datasets:[
+      {label:'Com extra',data:withExtra,borderColor:'#3a9e62',tension:0.3,borderWidth:2,pointRadius:0,fill:false,borderDash:[]},
+      {label:'Mínimo',data:withoutExtra,borderColor:'#c0392b',tension:0.3,borderWidth:2,pointRadius:0,fill:false,borderDash:[5,3]}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'rgba(128,128,128,0.1)'}},x:{ticks:{maxTicksLimit:8},grid:{display:false}}}}});
+  }
+  if(s.simType==='invest'){
+    const rate=0.0075; const labels=[]; const data=[]; const data2=[];
+    let tot=0;
+    for(let i=1;i<=s.simYears*12;i++){
+      tot=(tot+s.simInvest)*(1+rate);
+      if(i%12===0){labels.push(`Ano ${i/12}`);data.push(Math.round(tot));data2.push(Math.round(s.simInvest*i));}
+    }
+    new Chart(ctx,{type:'line',data:{labels,datasets:[
+      {label:'Total c/ juros',data,borderColor:'#3a9e62',tension:0.3,borderWidth:2,pointRadius:0,fill:false},
+      {label:'Investido',data:data2,borderColor:'#185fa5',tension:0.3,borderWidth:2,pointRadius:0,fill:false,borderDash:[4,3]}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{display:false}}}}});
+  }
+}
+
+window.setTab=k=>{state.tab=k;render();}
+window.upd=(k,v)=>{state[k]=v;render();}
+window.updN=(obj,k,v)=>{state[obj]={...state[obj],[k]:v};render();}
+window.del=(field,id)=>{state[field]=state[field].filter(x=>x.id!==id);render();}
+window.addFixed=()=>{
+  const n=state.nFixed;
+  if(!n.name||!n.val)return;
+  state.fixed.push({id:Date.now(),name:n.name,val:parseFloat(n.val)||0});
+  state.nFixed={name:'',val:''};render();
+}
+window.addVar=()=>{
+  const n=state.nVar;
+  if(!n.name||!n.val)return;
+  state.variable.push({id:Date.now(),name:n.name,val:parseFloat(n.val)||0});
+  state.nVar={name:'',val:''};render();
+}
+window.addDebt=()=>{
+  const n=state.nDebt;
+  if(!n.name||!n.total)return;
+  state.debts.push({id:Date.now(),name:n.name,total:parseFloat(n.total)||0,paid:parseFloat(n.paid)||0,rate:parseFloat(n.rate)||0,min:parseFloat(n.min)||0,due:n.due,status:n.status});
+  state.nDebt={name:'',total:'',paid:'',rate:'',min:'',due:'',status:'em dia'};render();
+}
+
+render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" onload="render()"></script>
